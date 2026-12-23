@@ -8,7 +8,7 @@
  *   PATCH  /api/admin?id=<id>           { nickname, originalLang, content{original,zh,en,th}, frame?, photo? }
  *   DELETE /api/admin                   { ids: [...] }          → { deleted }
  *   POST   /api/admin?action=translate  { text }                → { originalLang, content }
- *   POST   /api/admin?action=create     { nickname, message, photo, frame } → { wish }  (added straight onto the tree)
+ *   POST   /api/admin?action=create     { nickname, message, photo, frame } → { wish }  (added straight into the firework)
  *
  * Every call except login needs  Authorization: Bearer <token>.
  * Same-origin only (no CORS headers) and never cached.
@@ -174,7 +174,7 @@ async function moderate(event) {
 
 /* ------------------------------------------------------------------ add a polaroid */
 // For letters sent to an admin privately: no deadline, no minimum length, no rate limit,
-// and it goes straight onto the tree (status 'approved').
+// and it goes straight into the firework (status 'approved').
 async function create(event) {
   const { value, error } = parseBody(event);
   if (error) return error;

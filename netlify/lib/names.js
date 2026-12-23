@@ -1,29 +1,37 @@
 /**
- * The wishes are written for one person, whose name is 东东 (zh), TongTong (en), ตงตง (th).
- * Machine translation spells it many ways (Dongdong, ดงดง, ทงตง, 童童 …), so every
+ * The wishes are written for one person, called LatteKim in Chinese and English, ลาเต้คิม in Thai (fans also write 拿铁金姐).
+ * Machine translation spells it many ways (Sister Latte Jin, 拉特金, 拿铁金兄弟, ลาเต้จิน …), so every
  * translation is corrected afterwards to the one spelling each language should use.
  *
- * The visitor's own original text is never changed.
+ * The visitor's own original text is never changed, and nothing is corrected unless the original
+ * names the person: "latte" and 拿铁 are also just coffee.
  */
-export const NAME = { zh: '东东', en: 'TongTong', th: 'ตงตง' };
+export const NAME = { zh: 'LatteKim', en: 'LatteKim', th: 'ลาเต้คิม' };
 
-// English: Dongdong / Dong Dong / Dong-dong / Tongtong / Tong Tong / Tong-Tong (not "ding dong")
-const EN = /\b(?:dong|tong)[\s-]?(?:dong|tong)\b/gi;
-// Thai: the spellings translators produce for 东东 / Tongtong (none of these is a Thai word)
-const TH = /(?:ดง|ทง|ตง|ต่ง|ต้ง)\s?(?:ดง|ทง|ตง|ต่ง|ต้ง)/g;
-// Chinese renderings of TongTong / ตงตง. Only applied when the original names the person,
-// because e.g. 童童 could in principle be someone else's name.
-const ZH = /童童|彤彤|桐桐|冬冬|佟佟|栋栋/g;
-// does the original text mention the person (in any of the languages / common spellings)?
-const MENTION = /东东|冬冬|\b(?:dong|tong)[\s-]?(?:dong|tong)\b|ตงตง|ดงดง|ทงตง/i;
+// does the original text name the person (in any of the languages / common spellings)?
+const MENTION = /拿铁\s*金|latte[\s-]*kim|ลา(?:เต้|เต|ตเต้|ตเต)\s*คิม/i;
+// … or use the short form (金姐 / พี่คิม / P'Kim)?
+const MENTION_SHORT = /金姐|พี่\s*คิม|\bp['’]?\s?kim\b/i;
+
+const FULL = {
+  zh: /(?:拿铁|拉特|拉提|拉泰|拉蒂|莱特|latte)[\s·・-]*(?:金|基姆|kim)(?:姐(?!姐))?(?:\s*(?:姐姐|哥哥|兄弟|大哥|姐|哥))?/gi,
+  en: /(?:\b(?:sister|brother|sis|bro|miss|ms\.?|mr\.?)\s+)?\blatt?e[\s-]*(?:kim|jin|golden|gold)(?:[\s-]*(?:jie|sister))?\b/gi,
+  th: /(?:แลตเต้|แลตเต|ลาเต้|ลาตเต้|ลาตเต|ลาเต|ลัตเต้|ลัตเต|latte)[\s-]*(?:คิม|จิน|กิม|ทอง|kim)/gi,
+};
+const SHORT = {
+  zh: [/金(?:姐姐|哥哥|兄弟|大哥|姐|哥)/g, 'LatteKim'],
+  en: [/\b(?:(?:sister|brother|sis|bro)\s+(?:jin|kim)|jin\s?jie)\b/gi, 'Kim'],
+  th: [/พี่(?:สาว|ชาย)?\s*(?:จิน|กิม)/g, 'พี่คิม'],
+};
 
 /** Correct the name in one translated text. */
 export function fixName(text, lang, original = '') {
-  if (typeof text !== 'string' || !text) return text;
-  if (lang === 'en') return text.replace(EN, NAME.en);
-  if (lang === 'th') return text.replace(TH, NAME.th);
-  if (lang === 'zh' && MENTION.test(original)) return text.replace(ZH, NAME.zh);
-  return text;
+  if (typeof text !== 'string' || !text || !NAME[lang]) return text;
+  let out = text;
+  const full = MENTION.test(original);
+  if (full) out = out.replace(FULL[lang], NAME[lang]);
+  if (full || MENTION_SHORT.test(original)) out = out.replace(...SHORT[lang]);
+  return out;
 }
 
 /**

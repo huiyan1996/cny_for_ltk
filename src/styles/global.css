@@ -1,28 +1,25 @@
-/* Theme: midnight navy, ivory and champagne gold (matches the particle tree) */
+/* Theme: New Year poster — cream, peach and lacquer red (matches the firework scene) */
 @font-face {
-  font-family: 'Winter Serif';
-  src: url('/fonts/winter-serif.woff') format('woff');
+  font-family: 'CNY Brush'; /* Ma Shan Zheng (OFL), subset: 贺新年福春羊丁未大吉 2 0 7 */
+  src: url('/fonts/cny-brush.woff2') format('woff2');
   font-display: swap;
 }
 
 :root {
-  color-scheme: dark;
-  --bg: #060c18;
-  --glass: rgba(10, 20, 40, 0.72);
-  --glass-strong: rgba(12, 22, 44, 0.95);
-  --glass-border: rgba(245, 215, 142, 0.22);
-  --line: rgba(245, 215, 142, 0.22);
-  --text: #f3eee1;
-  --text-dim: rgba(243, 238, 225, 0.66);
-  --gold: #f5d78e;
-  --gold-2: #d9a85a;
-  --red: #c7563f;
-  --green: #45e8cf;
+  color-scheme: light;
+  --bg: #f6dcc9;
+  --glass: rgba(255, 248, 238, 0.8);
+  --glass-strong: rgba(255, 249, 240, 0.98);
+  --glass-border: rgba(190, 40, 30, 0.22);
+  --line: rgba(190, 40, 30, 0.22);
+  --text: #5a1512;
+  --text-dim: rgba(90, 21, 18, 0.74);
+  --brand: #b8231c;
   --radius: 18px;
-  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --shadow: 0 14px 40px rgba(120, 25, 15, 0.2);
   --ease: cubic-bezier(.22, .8, .24, 1);
   --font: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans Thai', 'Leelawadee UI', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --serif: 'Winter Serif', 'Noto Serif SC', 'Songti SC', 'Noto Serif Thai', Georgia, serif;
+  --serif: 'Noto Serif SC', 'Songti SC', 'Noto Serif Thai', Georgia, serif;
   --font-display: var(--serif);
 }
 
@@ -37,7 +34,7 @@ body {
   overscroll-behavior: none;
 }
 button, input, textarea, select { font: inherit; color: inherit; }
-::selection { background: rgba(245, 215, 142, 0.35); }
+::selection { background: rgba(190, 40, 30, 0.35); }
 button { cursor: pointer; }
 a { color: inherit; }
 
@@ -53,19 +50,19 @@ a { color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 10px 18px; border-radius: 999px; border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, 0.08); color: var(--text);
+  background: rgba(255, 255, 255, 0.5); color: var(--text);
   transition: transform .15s ease, background .2s ease, box-shadow .2s ease, opacity .2s;
   white-space: nowrap; text-decoration: none; font-size: 14px;
 }
-.btn:hover { background: rgba(245, 215, 142, 0.12); border-color: rgba(245, 215, 142, 0.45); }
+.btn:hover { background: rgba(190, 40, 30, 0.12); border-color: rgba(190, 40, 30, 0.45); }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-primary, .btn-gold {
-  background: linear-gradient(115deg, #f1d79b, #d7a85d);
-  color: #0b1528; border-color: #efd799; font-weight: 650; letter-spacing: .04em;
-  box-shadow: 0 4px 25px rgba(223, 178, 103, 0.22), inset 0 1px rgba(255, 243, 205, 0.4);
+  background: linear-gradient(115deg, #d9402f, #b3201c);
+  color: #fff6e8; border-color: #c93628; font-weight: 650; letter-spacing: .04em;
+  box-shadow: 0 4px 25px rgba(190, 40, 30, 0.22), inset 0 1px rgba(255, 243, 205, 0.4);
 }
-.btn-primary:hover, .btn-gold:hover { background: #f3d89c; box-shadow: 0 8px 31px rgba(223, 178, 103, 0.36); }
+.btn-primary:hover, .btn-gold:hover { background: #c62f24; box-shadow: 0 8px 31px rgba(190, 40, 30, 0.36); }
 .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
 
 .fade-enter-active, .fade-leave-active { transition: opacity .35s ease; }
@@ -78,7 +75,7 @@ html.low-spec .glass {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: var(--glass-strong);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px rgba(120, 25, 15, 0.2);
 }
 html.low-spec .btn-primary,
 html.low-spec .btn-gold { box-shadow: none; }

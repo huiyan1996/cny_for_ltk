@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 
-/** Letters close at 2026-12-24 12:00 (GMT+8). Keep in step with netlify/lib/deadline.js. */
-export const SUBMIT_DEADLINE = Date.parse('2026-12-24T12:00:00+08:00');
+/** Letters close at 2027-02-05 12:00 (GMT+8), New Year's Eve. Keep in step with netlify/lib/deadline.js. */
+export const SUBMIT_DEADLINE = Date.parse('2027-02-05T12:00:00+08:00');
 
 export const isSubmitOpen = () => Date.now() < SUBMIT_DEADLINE;
 

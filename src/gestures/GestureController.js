@@ -7,8 +7,8 @@
  *   'spin'    { impulse }              open palm swiped left / right → spin impulse (rad/s)
  *   'pinch'   {}                       thumb + index pinched (held briefly) → open the locked polaroid
  *                                     (letter open: click whatever the finger cursor is on)
- *   'fist'    {}                       one fist held ~0.35 s → close the letter / gather the tree
- *   'scatter' {}                       both hands open → scatter the tree into the cosmos
+ *   'fist'    {}                       one fist held ~0.35 s → close the letter / gather the firework
+ *   'scatter' {}                       both hands open → scatter the firework
  *   'gather'  {}                       both hands fists → gather it back
  *   'status'  { hands, gesture, fps, cooldown }   UI feedback (throttled)
  *
@@ -89,7 +89,7 @@ export class GestureController {
       : { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user', frameRate: { ideal: 30 } };
   }
 
-  /** 'browse' (tree) | 'modal' (a letter is open: finger cursor, pinch = click, fist = close) */
+  /** 'browse' (firework) | 'modal' (a letter is open: finger cursor, pinch = click, fist = close) */
   setMode(mode) {
     if (mode === this.mode) return;
     this.mode = mode;
@@ -368,7 +368,7 @@ export class GestureController {
       status = g === 'PINCH' ? 'click' : g === 'FIST' ? 'fist' : g === 'POINT' ? 'cursor' : 'paused';
     } else status = 'paused';
 
-    // one fist: close the letter / gather the tree
+    // one fist: close the letter / gather the firework
     this.holds.fist = !both && g === 'FIST' ? this.holds.fist + dt : 0;
     if (g !== 'FIST') this.armed.fist = true;
     if (!warm && this.armed.fist && this.holds.fist >= o.fistHold && this._fire('fist', now)) this.armed.fist = false;

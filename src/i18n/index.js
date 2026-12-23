@@ -1,7 +1,7 @@
 /**
  * Minimal reactive i18n (no extra dependency):
  *   const { t, locale, setLocale } = useI18n();
- *   t('tree.count', { n: 3 })
+ *   t('home.count', { n: 3 })
  */
 import { ref, watchEffect } from 'vue';
 import { messages } from './messages.js';

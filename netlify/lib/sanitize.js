@@ -9,7 +9,7 @@
  */
 import { verifyPhotoUrl, isPreset } from './photo.js';
 
-/** Every wish hangs on the tree as a polaroid (its own uploaded photo or a built-in preset). */
+/** Every wish flies in the firework as a polaroid (its own uploaded photo or a built-in preset). */
 export const POLAROID = 'polaroid';
 
 /** Polaroid frame colours the visitor can choose (first = default, also for older wishes). */

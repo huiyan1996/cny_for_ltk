@@ -4,7 +4,7 @@
  *   Every wish is a polaroid: a built-in preset photo or an upload signed by /api/upload.
  *
  * Flow: validate + sanitise → rate-limit → auto-translate (zh/en/th) → insert as 'pending' → 201
- *   A new wish only appears on the public tree after an admin approves it (/api/admin).
+ *   A new wish only appears in the public firework after an admin approves it (/api/admin).
  */
 import { createHash } from 'node:crypto';
 import { getWishesCollection } from '../lib/db.js';

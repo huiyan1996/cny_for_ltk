@@ -1,34 +1,32 @@
 /** Sample wishes shown when the backend is not connected (demo mode). Every wish is a polaroid. */
-const w = (id, nickname, originalLang, original, zh, en, th, ornamentType, daysAgo, photo) => ({
+const w = (id, nickname, originalLang, zh, en, th, daysAgo) => ({
   _id: 'demo-' + id,
   nickname,
   originalLang,
-  content: { original, zh, en, th },
-  ornamentType,
-  photo: { src: photo.startsWith('preset-') ? `/presets/${photo}.webp` : `/demo/${photo}.webp` },
+  content: { original: { zh, en, th }[originalLang], zh, en, th },
+  ornamentType: 'polaroid',
+  photo: { src: `/presets/preset-${String(id).padStart(2, '0')}.webp` },
   frame: ['gold', 'red', 'gold', 'black'][id % 4], // a mix of frame colours
   createdAt: new Date(Date.now() - daysAgo * 864e5).toISOString(),
 });
-/** Polaroid wish (photo + caption) */
-const p = (id, nickname, photo, zh, en, th, daysAgo) => w(id, nickname, 'zh', zh, zh, en, th, 'polaroid', daysAgo, photo);
 
 export const DEMO_WISHES = [
-  p(13, '小雪', 'winter-street', '那晚街灯早早亮了。我们踩着新雪往前走，谁也没有催着回家。', 'The street lights came on early that night. We walked on through the fresh snow and nobody hurried home.', 'คืนนั้นไฟถนนสว่างเร็ว เราเดินย่ำหิมะใหม่ไปเรื่อย ๆ ไม่มีใครรีบกลับบ้าน', 0.05),
-  p(14, 'Ming', 'tree-lights', '灯串绕到最后一圈时，才发现每个人都在等同一颗星亮起来。', 'On the last loop of lights we realised everyone was waiting for the same star to light up.', 'ตอนพันไฟรอบสุดท้าย ถึงได้รู้ว่าทุกคนรอดาวดวงเดียวกันสว่างขึ้น', 0.2),
-  p(15, 'Emma', 'hot-chocolate', '玻璃起雾，杯子烫手。窗外越冷，越舍不得离开这张小桌。', 'Fogged glass, a cup too hot to hold. The colder it got outside, the less we wanted to leave this little table.', 'กระจกเป็นฝ้า แก้วร้อนจนจับไม่ได้ ข้างนอกยิ่งหนาว ยิ่งไม่อยากลุกจากโต๊ะตัวเล็กนี้', 0.8),
-  p(16, '阿杰', 'snow-cabin', '一路上只有雪落的声音。直到远远看见窗里的一点暖光。', 'All the way there was only the sound of falling snow, until we saw a small warm light in a window far away.', 'ตลอดทางมีแต่เสียงหิมะตก จนกระทั่งเห็นแสงอุ่น ๆ จากหน้าต่างอยู่ไกล ๆ', 1.6),
-  p(17, 'Nok', 'warm-window', '那扇橱窗我们经过了很多次，冬夜里才第一次停下来看。', 'We had walked past that shop window many times; only on a winter night did we finally stop to look.', 'เราเดินผ่านหน้าร้านนั้นหลายครั้ง แต่เพิ่งได้หยุดมองครั้งแรกในคืนฤดูหนาว', 2.2),
-  p(18, '橙子', 'christmas-gifts', '蝴蝶结有些歪，纸上留着折痕。拆开之前，先猜猜是谁包的。', 'The bow is a little crooked and the paper still has creases. Before you open it, guess who wrapped it.', 'โบว์เบี้ยวนิดหน่อย กระดาษยังมีรอยพับ ก่อนแกะ ลองทายดูสิว่าใครห่อ', 3.2),
-  w(1, 'Ming', 'zh', '祝大家圣诞快乐，万事胜意！', '祝大家圣诞快乐，万事胜意！', 'Merry Christmas to everyone, may all go well!', 'สุขสันต์วันคริสต์มาสทุกคน ขอให้สมหวังทุกประการ!', 'polaroid', 0.1, 'preset-06'),
-  w(2, 'Emma', 'en', 'May your days be merry and bright! 🎄', '愿你的每一天都快乐而明亮！🎄', 'May your days be merry and bright! 🎄', 'ขอให้ทุกวันของคุณสดใสและมีความสุข! 🎄', 'polaroid', 0.3, 'preset-11'),
-  w(3, 'น้องฟ้า', 'th', 'ขอให้ปีหน้าสุขภาพแข็งแรง มีความสุขมาก ๆ นะ', '愿你明年身体健康，非常幸福！', 'Wishing you good health and lots of happiness next year!', 'ขอให้ปีหน้าสุขภาพแข็งแรง มีความสุขมาก ๆ นะ', 'polaroid', 0.6, 'preset-16'),
-  w(4, '小雪', 'zh', '希望明年和家人一起去看雪 ❄️', '希望明年和家人一起去看雪 ❄️', 'I hope to go see the snow with my family next year ❄️', 'หวังว่าปีหน้าจะได้ไปดูหิมะกับครอบครัว ❄️', 'polaroid', 1, 'preset-03'),
-  w(5, 'Jack', 'en', 'Cookies for Santa, wishes for everyone!', '给圣诞老人的饼干，给每个人的祝福！', 'Cookies for Santa, wishes for everyone!', 'คุกกี้สำหรับซานต้า คำอวยพรสำหรับทุกคน!', 'polaroid', 1.4, 'preset-08'),
-  w(6, 'Somchai', 'th', 'เมอร์รี่คริสต์มาส ขอให้ทุกคนโชคดี', '圣诞快乐，祝每个人好运！', 'Merry Christmas, good luck to everyone!', 'เมอร์รี่คริสต์มาส ขอให้ทุกคนโชคดี', 'polaroid', 2, 'preset-13'),
-  w(7, '阿杰', 'zh', '新的一年，代码零 bug，头发不掉光！', '新的一年，代码零 bug，头发不掉光！', 'In the new year: zero bugs in my code and keep all my hair!', 'ปีใหม่นี้ ขอให้โค้ดไม่มีบั๊ก และผมไม่ร่วง!', 'polaroid', 2.5, 'preset-18'),
-  w(8, 'Lily', 'en', 'Peace, love and hot chocolate ☕', '和平、爱与热可可 ☕', 'Peace, love and hot chocolate ☕', 'สันติภาพ ความรัก และช็อกโกแลตร้อน ☕', 'polaroid', 3, 'preset-05'),
-  w(9, 'Nok', 'th', 'ขอให้ความฝันของทุกคนเป็นจริง', '愿每个人的梦想都成真', "May everyone's dreams come true", 'ขอให้ความฝันของทุกคนเป็นจริง', 'polaroid', 3.5, 'preset-10'),
-  w(10, '橙子', 'zh', '愿世界和平，猫猫狗狗都有家 🐱🐶', '愿世界和平，猫猫狗狗都有家 🐱🐶', 'World peace, and a home for every cat and dog 🐱🐶', 'ขอให้โลกสงบสุข น้องหมาน้องแมวทุกตัวมีบ้าน 🐱🐶', 'polaroid', 4, 'preset-15'),
-  w(11, 'Noah', 'en', 'Grateful for every friend I met this year.', '感谢今年遇到的每一位朋友。', 'Grateful for every friend I met this year.', 'ขอบคุณเพื่อนทุกคนที่ได้พบในปีนี้', 'polaroid', 5, 'preset-02'),
-  w(12, 'แพรว', 'th', 'สุขสันต์วันคริสต์มาส รักทุกคนนะ', '圣诞快乐，爱你们每一个人！', 'Merry Christmas, love you all!', 'สุขสันต์วันคริสต์มาส รักทุกคนนะ', 'polaroid', 6, 'preset-07'),
+  w(1, '小雪', 'zh', '新年快乐！愿你新的一年平安喜乐，万事胜意。', 'Happy New Year! May the new year bring you peace, joy and everything you wish for.', 'สวัสดีปีใหม่! ขอให้ปีใหม่นี้สงบสุข มีความสุข และสมหวังทุกประการ', 0.05),
+  w(2, 'Ming', 'zh', '鞭炮响过，旧的一年就翻篇了。新的一年，继续一起走。', 'Once the firecrackers have gone off, the old year is behind us. Let us keep walking together in the new one.', 'พอเสียงประทัดจบ ปีเก่าก็ผ่านไปแล้ว ปีใหม่นี้เดินไปด้วยกันต่อนะ', 0.2),
+  w(3, 'Emma', 'en', '新春快乐！愿你的每一天都像烟花一样明亮。🎆', 'Happy Lunar New Year! May every day of yours shine like fireworks. 🎆', 'สุขสันต์วันตรุษจีน! ขอให้ทุกวันของคุณสว่างไสวเหมือนพลุ 🎆', 0.4),
+  w(4, '阿杰', 'zh', '年夜饭的饺子里，我包了一个最甜的给你。', 'Among the New Year\'s Eve dumplings, I wrapped the sweetest one for you.', 'ในเกี๊ยวคืนวันส่งท้ายปี ฉันห่อชิ้นที่หวานที่สุดไว้ให้คุณ', 0.6),
+  w(5, 'Nok', 'th', '恭喜发财！愿你身体健康，笑口常开。', 'Gong xi fa cai! Wishing you good health and plenty of laughter.', 'ซินเจียยู่อี่ ซินนี้ฮวดไช้! ขอให้สุขภาพแข็งแรง ยิ้มได้ทุกวันนะ', 0.8),
+  w(6, '橙子', 'zh', '送你一颗橘子，大吉大利，甜甜蜜蜜！🍊', 'A mandarin for you: good luck, and a sweet year ahead! 🍊', 'ส้มหนึ่งลูกสำหรับคุณ ขอให้โชคดีและเป็นปีที่หวานชื่น! 🍊', 1),
+  w(7, 'Lily', 'en', '红包已备好，里面装的全是爱。🧧', 'Your red envelope is ready, and it is filled with love. 🧧', 'อั่งเปาพร้อมแล้ว ข้างในมีแต่ความรัก 🧧', 1.4),
+  w(8, 'น้องฟ้า', 'th', '愿你明年身体健康，非常幸福！', 'Wishing you good health and lots of happiness next year!', 'ขอให้ปีหน้าสุขภาพแข็งแรง มีความสุขมาก ๆ นะ', 1.6),
+  w(9, '小羊', 'zh', '羊年到，喜气洋洋！', 'The Year of the Goat is here. May it be full of joy!', 'ปีแพะมาถึงแล้ว ขอให้เต็มไปด้วยความสุข!', 2),
+  w(10, 'Jack', 'en', '感谢今年遇到的每一位朋友。', 'Grateful for every friend I met this year.', 'ขอบคุณเพื่อนทุกคนที่ได้พบในปีนี้', 2.2),
+  w(11, 'Somchai', 'th', '愿每个人的梦想都成真。', "May everyone's dreams come true.", 'ขอให้ความฝันของทุกคนเป็นจริง', 2.5),
+  w(12, '团团', 'zh', '一碗汤圆，一家团圆。想你的时候就抬头看看烟花。', 'A bowl of tangyuan, a family together. When I miss you, I look up at the fireworks.', 'บัวลอยหนึ่งชาม ครอบครัวพร้อมหน้า เวลาคิดถึงคุณ ฉันจะเงยหน้ามองพลุ', 3),
+  w(13, 'Noah', 'en', '新年新气象，去做你热爱的事吧！', 'New year, new start. Go and do what you love!', 'ปีใหม่ เริ่มต้นใหม่ ไปทำสิ่งที่คุณรักเถอะ!', 3.2),
+  w(14, '阿圆', 'zh', '愿世界和平，猫猫狗狗都有家。🐱🐶', 'World peace, and a home for every cat and dog. 🐱🐶', 'ขอให้โลกสงบสุข น้องหมาน้องแมวทุกตัวมีบ้าน 🐱🐶', 3.5),
+  w(15, 'แพรว', 'th', '新年快乐，爱你们每一个人！', 'Happy New Year, love you all!', 'สวัสดีปีใหม่ รักทุกคนนะ', 4),
+  w(16, '春生', 'zh', '门上贴了福字，窗外开了梅花，就等你来。', 'The 福 is on the door and the plum trees are in bloom. All we need now is you.', 'ติดตัวฝูไว้ที่ประตูแล้ว ดอกเหมยก็บานแล้ว รอแค่คุณมา', 4.5),
+  w(17, 'Mia', 'en', '守岁到零点，第一个愿望留给你。', 'I stayed up until midnight and kept my first wish for you.', 'ฉันอยู่จนถึงเที่ยงคืน และเก็บคำอธิษฐานแรกไว้ให้คุณ', 5),
+  w(18, '糖糖', 'zh', '愿你的新年像糖葫芦，红红火火，又脆又甜。', 'May your new year be like candied hawthorn: bright red, crisp and sweet.', 'ขอให้ปีใหม่ของคุณเหมือนถังหูลู่ แดงสด กรอบ และหวาน', 6),
 ];

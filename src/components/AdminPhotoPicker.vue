@@ -89,11 +89,11 @@ async function onPick(e) {
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .pills label { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
   border: 1px solid var(--glass-border); color: var(--text-dim); }
-.pills label.on { color: var(--text); border-color: var(--gold); background: rgba(245, 215, 142, .12); }
+.pills label.on { color: var(--text); border-color: var(--brand); background: rgba(190, 40, 30, .12); }
 .pills i { width: 16px; height: 20px; margin-left: -6px; border-radius: 2px; background: var(--frame-bg); }
 .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); grid-auto-rows: 58px; gap: 6px; max-height: 132px; overflow-y: auto; padding: 2px; }
 .presets label { display: block; border-radius: 6px; overflow: hidden; cursor: pointer; border: 2px solid transparent; opacity: .7; transition: .15s; }
-.presets label.on { border-color: var(--gold); opacity: 1; }
+.presets label.on { border-color: var(--brand); opacity: 1; }
 .presets img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .file { justify-self: start; cursor: pointer; }
 @media (max-width: 520px) { .app-picker { flex-direction: column; } }

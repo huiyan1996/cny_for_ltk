@@ -1,8 +1,8 @@
-# 🎄 3D 互动圣诞祝福树 · Interactive 3D Christmas Wish Tree
+# 🧨 3D 互动新春祝福烟花 · Interactive 3D Lunar New Year Wish Firework
 
-Vue 3 + Vite · Three.js (bloom / particles) · MediaPipe HandLandmarker · Netlify Functions · MongoDB Atlas · 中 / EN / ไทย
+Vue 3 + Vite · Three.js · MediaPipe HandLandmarker · Netlify Functions · MongoDB Atlas · 中 / EN / ไทย
 
-- **`/`**: a full-screen particle Christmas tree in midnight navy and champagne gold: an emerald particle cone, a golden ribbon that lights up from the bottom, metal beads, a crystal star, glowing ground with particle snowflakes, a "Merry Christmas" caption in gold dust and falling snow. Every wish hangs on it as a **polaroid**. A magic wand follows the mouse (or your index finger) and locks onto the nearest polaroid; click it and it flies to the front with the letter beside it. The tree can also burst into a galaxy with the polaroids orbiting around it. Small synthesized sound effects play on lock-on, open, close and scatter (🔊 button to mute).
+- **`/`**: a Lunar New Year firework. At night a string of firecrackers burns from the bottom up; the last cracker falls down and turns into a firework tube; it goes off, the sky lights up like a New Year poster (cream → orange-red), and paper-cut icons, "贺新年" in brush strokes and all the wishes shoot out of it. Every wish is a **polaroid** in the firework. A writing brush (毛笔) follows the mouse (or your index finger) and circles the nearest polaroid in red ink; click it and it flies to the front with the letter beside it. The firework can also spread over the whole sky with the polaroids orbiting. All sound effects are synthesized (🔊 button to mute).
 - **`/submit`**: a wish form. Pick one of the 18 built-in pictures, or upload your own photo. Photos are compressed in the browser and uploaded to [picui.cn](https://picui.cn/page/api-docs.html). The server translates each wish into Chinese, English and Thai automatically, then stores it in MongoDB.
 
 ---
@@ -10,7 +10,7 @@ Vue 3 + Vite · Three.js (bloom / particles) · MediaPipe HandLandmarker · Netl
 ## 1. 目录结构 / Project structure
 
 ```
-christmas_project_tt/
+cny_for_ltk/
 ├── netlify.toml                    # build + /api/* → functions + SPA fallback + dev server
 ├── package.json
 ├── vite.config.js
@@ -38,31 +38,34 @@ christmas_project_tt/
     ├── api/                        # fetch client + demo-mode fallback data
     ├── gestures/
     │   └── GestureController.js    # MediaPipe (2 hands), gesture classifier, aim / pinch / swipe / fist events
+    ├── festive/icons.js            # the 25 paper-cut icons (drawn on canvas) + brush font loading
     ├── three/
-    │   ├── CyberTree.js            # scene: polaroids on the tree, intro, tree ⇄ galaxy, wand lock, focus, camera, input
-    │   ├── cyberParts.js           # particle cone, ribbon, beads, star, ground, caption, snow, wand
+    │   ├── FestiveScene.js         # scene: polaroids, opening, firework ⇄ spread, brush lock, focus, camera, input
+    │   ├── festiveParts.js         # sky, firecrackers, tube, icons, calligraphy, confetti, brush cursor; TIMELINE = opening timing
     │   └── focusLayout.js          # where the focused polaroid and the letter sit (shared with the UI)
     ├── sfx.js                      # synthesized sound effects (WebAudio), on/off remembered
     ├── photo/compress.js           # in-browser photo resize / re-encode before upload
-    ├── components/                 # AppHeader, GesturePanel, WishModal (letter), OrnamentIcon, SnowBackground
-    └── views/                      # TreeView.vue, SubmitView.vue
+    ├── components/                 # AppHeader, GesturePanel, WishModal (letter), OrnamentIcon, FestiveBackground
+    └── views/                      # FireworkView.vue, SubmitView.vue
 ```
 
 ## 2. 交互 / Interaction
 
-| Input | Browsing the tree | Letter open |
+The first visit waits for a click on 点燃鞭炮 (browsers only allow sound after a click). Click or press `Space` while the firecrackers burn to skip to the launch. Coming back from another page, or opening a `/?wish=<id>` link, goes straight to the launch.
+
+| Input | Browsing the firework | Letter open |
 |---|---|---|
-| Mouse move | The magic wand follows and locks onto the polaroid under / near the cursor | – |
+| Mouse move | The brush follows and locks onto the polaroid under / near the cursor | – |
 | Click a polaroid / tap a polaroid | It flies to the front and the letter opens beside it | – |
-| Left-drag / one-finger swipe | Spin the tree (with inertia) | – |
+| Left-drag / one-finger swipe | Spin the firework (with inertia) | – |
 | Wheel / two-finger pinch | Zoom | – |
-| Click / tap empty space, `Space`, or the 展开 / 合拢 button | Scatter the tree into a galaxy / gather it back | Close the letter |
+| Click / tap empty space, `Space`, or the 展开 / 合拢 button | Spread the firework over the sky / gather it back | Close the letter |
 | `←` `→` `Esc` | – | Previous / next / close |
-| ☝️ Point your index finger | The wand follows your fingertip and snaps to the nearest polaroid | – |
+| ☝️ Point your index finger | The brush follows your fingertip and snaps to the nearest polaroid | – |
 | 👌 Pinch thumb + index | Open the locked polaroid | – |
-| 🖐️ Open palm, push sideways | Spin the tree | – |
-| 👐 Both hands open | Scatter into the galaxy | – |
-| ✊✊ Both fists | Gather back into the tree | – |
+| 🖐️ Open palm, push sideways | Spin the firework | – |
+| 👐 Both hands open | Spread over the sky | – |
+| ✊✊ Both fists | Gather back | – |
 | ✊ One fist (~0.35 s) | Gather (when scattered) | Close the letter |
 
 Safeguards against false triggers:
@@ -92,11 +95,11 @@ To work on the frontend only, run `npm run dev:vite` (http://localhost:5173). Wi
 ## 4. MongoDB Atlas
 
 1. Create a free **M0** cluster at <https://cloud.mongodb.com>.
-2. Under **Database Access**, add a user with *Read and write to any database*. You can restrict it to the `christmas` DB instead.
+2. Under **Database Access**, add a user with *Read and write to any database*. You can restrict it to the `cny2027` DB instead.
 3. Under **Network Access**, add `0.0.0.0/0`. Netlify Functions have no fixed egress IPs.
 4. Go to **Connect → Drivers** and copy the connection string:
    `mongodb+srv://USER:PASS@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`
-5. Nothing else to set up. The `christmas` database, the `wishes` collection and its indexes are created on the first request.
+5. Nothing else to set up. The `cny2027` database, the `wishes` collection and its indexes are created on the first request.
 
 ## 5. 部署到 Netlify / Deploy
 
@@ -108,7 +111,7 @@ To work on the frontend only, run `npm run dev:vite` (http://localhost:5173). Wi
 | Key | Value | Required |
 |---|---|---|
 | `MONGODB_URI` | your Atlas connection string | ✅ |
-| `MONGODB_DB` | `christmas` | optional |
+| `MONGODB_DB` | `cny2027` (keeps these letters apart from the Christmas ones) | optional |
 | `MONGODB_COLLECTION` | `wishes` | optional |
 | `IP_HASH_SALT` | any random string (used by the rate limiter) | recommended |
 | `PICUI_TOKEN` | picui.cn API token (user centre). Without it, photos are guest uploads | recommended |
@@ -139,8 +142,8 @@ Every wish is a polaroid (`ornamentType: "polaroid"`). `photo` is required and i
 **How photos work**
 1. The browser shrinks the photo (long edge ≤ 1280 px, JPEG, usually 150–400 KB) and posts it to `/api/upload`.
 2. The function checks the bytes really are an image, rate-limits (10 uploads per IP per 10 minutes), forwards it to `https://picui.cn/api/v1/upload` with `PICUI_TOKEN`, and signs the returned URL with an HMAC.
-3. `create-wish` only accepts a photo whose signature checks out, so nobody can hang an arbitrary URL on the tree.
-4. picui sends no CORS headers, and WebGL cannot draw cross-origin pictures without them, so the tree loads every photo through `/api/photo` (same origin). That proxy only fetches signed URLs and is cached by the browser and Netlify's CDN.
+3. `create-wish` only accepts a photo whose signature checks out, so nobody can put an arbitrary URL in the firework.
+4. picui sends no CORS headers, and WebGL cannot draw cross-origin pictures without them, so the scene loads every photo through `/api/photo` (same origin). That proxy only fetches signed URLs and is cached by the browser and Netlify's CDN.
 5. Deleting a polaroid wish in `/admin` also deletes its picui image (only when `PICUI_TOKEN` is set and owns that image).
 
 Photos on picui are public: anyone with the link can see them.
@@ -149,8 +152,8 @@ Stored document:
 ```json
 {
   "_id": "…", "nickname": "Ming", "originalLang": "zh",
-  "content": { "original": "祝大家圣诞快乐，万事胜意！", "zh": "…", "en": "…", "th": "…" },
-  "ornamentType": "polaroid", "photo": { "url": "https://…", "key": "…" }, "status": "approved", "createdAt": "2026-12-14T15:00:00Z",
+  "content": { "original": "祝 LatteKim 新年快乐，万事胜意！", "zh": "…", "en": "…", "th": "…" },
+  "ornamentType": "polaroid", "photo": { "url": "https://…", "key": "…" }, "status": "approved", "createdAt": "2027-01-14T15:00:00Z",
   "translationStatus": { "en": "google", "zh": "original", "th": "google" },
   "ipHash": "…"
 }
@@ -189,7 +192,8 @@ A wish manager lives at **`/admin`**. It is not linked from the menu, so open it
   - 10 wrong passwords from one IP lock that IP out for 15 minutes.
   - Changing `ADMIN_PASSWORD` signs out every session.
   - Admin responses are never cached or indexed.
-- **Review:** new wishes are saved with `status: 'pending'` and stay off the tree until an admin approves them on `/admin` (the 待审核 tab). Approved wishes can be taken down again. Older wishes without a `status` count as approved.
+- **Deadline:** letters close at 2027-02-05 12:00 (GMT+8), New Year's Eve. To change it, edit both `src/deadline.js` and `netlify/lib/deadline.js` (and the texts in `src/i18n/messages.js`).
+- **Review:** new wishes are saved with `status: 'pending'` and stay out of the firework until an admin approves them on `/admin` (the 待审核 tab). Approved wishes can be taken down again. Older wishes without a `status` count as approved.
 - **API:** `/api/admin`, handled by `netlify/functions/admin.js`. Review: `GET ?status=pending|approved`, `POST ?action=moderate { ids, status: 'approved'|'pending' }`. Every call except `?action=login` needs `Authorization: Bearer <token>`.
 
 ## 9. 背景音乐 / Background music

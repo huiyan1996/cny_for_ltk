@@ -230,7 +230,7 @@ export async function translateToAll(text) {
 
   return {
     originalLang,
-    // the person's name, spelled the way each language should spell it (TongTong / ตงตง / 东东)
+    // the person's name, spelled the way each language should spell it (LatteKim in zh + en, ลาเต้คิม in th)
     content: fixNames({ original: content.original, zh: content.zh, en: content.en, th: content.th }),
     translationStatus: status,
   };

@@ -8,7 +8,7 @@
  */
 import { MongoClient, ServerApiVersion } from 'mongodb';
 
-const DB_NAME = process.env.MONGODB_DB || 'christmas';
+const DB_NAME = process.env.MONGODB_DB || 'cny2027';
 const COLLECTION = process.env.MONGODB_COLLECTION || 'wishes';
 
 let clientPromise = null;
@@ -30,7 +30,7 @@ function getClientPromise() {
       serverSelectionTimeoutMS: 8_000,
       connectTimeoutMS: 8_000,
       socketTimeoutMS: 20_000,
-      appName: 'christmas-wish-tree',
+      appName: 'cny-wish-firework',
     });
     clientPromise = client.connect().catch((err) => {
       clientPromise = null;    // allow a retry on the next invocation

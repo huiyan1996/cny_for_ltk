@@ -1,6 +1,6 @@
 /**
  * Polaroid frame colours a visitor can choose when writing a wish.
- * One source for the 3D tree (canvas painting + edge material) and the pages (CSS previews).
+ * One source for the 3D scene (canvas painting + edge material) and the pages (CSS previews).
  * Keep the ids in sync with FRAMES in netlify/lib/sanitize.js (first = default).
  */
 export const FRAMES = [

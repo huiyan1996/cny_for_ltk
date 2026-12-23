@@ -4,7 +4,7 @@
  *  - The browser never talks to picui directly. /api/upload forwards the image with the
  *    server-side PICUI_TOKEN (or as a guest upload when no token is set).
  *  - Every URL that picui returns is signed with an HMAC. create-wish only accepts a photo
- *    whose signature checks out, so nobody can hang an arbitrary third-party URL on the tree.
+ *    whose signature checks out, so nobody can hang an arbitrary third-party URL in the firework.
  *  - picui does not send CORS headers, and WebGL refuses cross-origin pixels without them,
  *    so images are served back through /api/photo (same origin, cached by Netlify's CDN).
  */

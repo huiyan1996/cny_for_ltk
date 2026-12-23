@@ -1,5 +1,5 @@
 /** Shared constants (kept free of three.js so light pages don't pull it in). */
-/** Every wish hangs on the tree as a polaroid: an uploaded photo or one of the built-in presets. */
+/** Every wish flies in the firework as a polaroid: an uploaded photo or one of the built-in presets. */
 export const POLAROID = 'polaroid';
 
 /** Built-in photos a wish can use instead of uploading one (public/presets/preset-01.webp …). */
@@ -10,7 +10,7 @@ export const PRESETS = Array.from({ length: PRESET_COUNT }, (_, i) => {
 });
 
 /** Accent colour used by the letter (seal, tape, stamp). */
-export const ORNAMENT_COLORS = { polaroid: '#f5d78e' };
+export const ORNAMENT_COLORS = { polaroid: '#c9352a' };
 
 /** Keep in sync with netlify/lib/sanitize.js */
 // message: no visible limit; 10 000 code points is only an anti-abuse safety cap

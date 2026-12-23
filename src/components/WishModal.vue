@@ -61,7 +61,7 @@ const postmark = computed(() => {
   return new Date(props.wish.createdAt).toLocaleDateString(tag, { month: 'short', day: 'numeric' }).toUpperCase();
 });
 
-const accent = computed(() => ORNAMENT_COLORS[props.wish?.ornamentType] || '#ffd34d');
+const accent = computed(() => ORNAMENT_COLORS[props.wish?.ornamentType] || '#c9352a');
 
 /* ---------------------------------------------------------- envelope opening */
 // phase: 'envelope' (animation playing) | 'open' (letter card shown)
@@ -240,7 +240,7 @@ const onTouchEnd = (e) => {
           </div>
           <div class="env-pocket" />
           <div class="env-flap" />
-          <div class="env-seal"><OrnamentIcon :type="wish.ornamentType" :size="30" /></div>
+          <div class="env-seal"><OrnamentIcon type="fu" :size="30" /></div>
         </div>
       </div>
 
@@ -250,9 +250,9 @@ const onTouchEnd = (e) => {
           <span class="tape" aria-hidden="true" />
           <button class="close" :aria-label="t('card.close')" @click="emit('close')">✕</button>
 
-          <!-- postage stamp with the ornament + postmark -->
+          <!-- postage stamp (福) + postmark -->
           <div class="stamp" aria-hidden="true">
-            <div class="stamp-face"><OrnamentIcon :type="wish.ornamentType" :size="40" /></div>
+            <div class="stamp-face"><OrnamentIcon type="fu" :size="46" /></div>
             <span class="postmark"><b>{{ postmark }}</b></span>
           </div>
 
@@ -312,7 +312,7 @@ const onTouchEnd = (e) => {
   --rule: rgba(176, 128, 82, .24);
   --lh: 1.62;
   --serif: 'Lora', 'Noto Serif SC', 'Noto Serif Thai', 'Songti SC', 'SimSun', Georgia, serif;
-  --hand: 'Mountains of Christmas', 'Ma Shan Zheng', 'Charm', 'Kaiti SC', 'KaiTi', cursive;
+  --hand: 'Lora', 'Ma Shan Zheng', 'Charm', 'Kaiti SC', 'KaiTi', cursive;
 }
 
 /* ------------------------------------------------------------- envelope */
@@ -405,10 +405,10 @@ const onTouchEnd = (e) => {
 .postmark {
   position: absolute; left: -26px; bottom: -14px; width: 54px; height: 54px; border-radius: 50%;
   display: grid; place-items: center; transform: rotate(-16deg);
-  border: 2px solid rgba(70, 60, 110, .55); color: rgba(70, 60, 110, .7);
+  border: 2px solid rgba(120, 30, 25, .55); color: rgba(120, 30, 25, .7);
   font: 700 10px/1 var(--serif); letter-spacing: .5px; text-align: center;
 }
-.postmark::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1px solid rgba(70, 60, 110, .4); }
+.postmark::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1px solid rgba(120, 30, 25, .4); }
 
 .letter-head { padding-right: 64px; margin-bottom: 8px; min-height: 50px; }
 .dear { margin: 0; font-family: var(--hand); font-weight: 700; font-size: 22px; line-height: 1.2; color: color-mix(in srgb, var(--accent) 45%, var(--ink)); }

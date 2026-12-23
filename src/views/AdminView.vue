@@ -2,9 +2,9 @@
 /**
  * /admin — hidden wish manager (not linked from the menu).
  * Password login → paginated list with search, multi-select + bulk delete,
- * review tabs (new wishes wait as 'pending' until approved onto the public tree),
+ * review tabs (new wishes wait as 'pending' until approved into the public firework),
  * per-row edit (everything except the submit date) and delete, and adding a polaroid by hand
- * (letters sent to an admin privately: no deadline / minimum length, goes straight onto the tree).
+ * (letters sent to an admin privately: no deadline / minimum length, goes straight into the firework).
  * All wish text is rendered with {{ }} / v-model only (auto-escaped).
  */
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
@@ -534,21 +534,21 @@ onBeforeUnmount(() => {
 <style scoped>
 .admin {
   position: fixed; inset: 0; overflow-y: auto; padding: 84px 20px 40px;
-  background: radial-gradient(ellipse at 50% 0%, #15224a, #050b1f 70%);
+  background: linear-gradient(#fef6ee, #f6dcc9 45%, #efa370);
 }
 .dim { color: var(--text-dim); }
 .small { font-size: 12.5px; }
-.err { color: #ff9a9a; font-size: 13px; margin: 6px 0 0; }
+.err { color: #b3120c; font-size: 13px; margin: 6px 0 0; }
 .err.block { margin: 0 0 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 input, textarea, select {
   width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
-  background: rgba(0, 0, 0, .3); color: var(--text); outline: none; font: inherit;
+  background: rgba(255, 255, 255, .6); color: var(--text); outline: none; font: inherit;
 }
-input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 215, 142, .18); }
-select option { background: #0e1834; }
+input:focus, textarea:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(190, 40, 30, .18); }
+select option { background: #fff8ee; }
 textarea { resize: vertical; line-height: 1.55; }
-.invalid { border-color: #ff6b6b !important; }
+.invalid { border-color: #d42a22 !important; }
 .btn.sm { padding: 6px 12px; font-size: 13px; }
 .btn.danger:hover { background: rgba(224, 40, 60, .35); }
 
@@ -566,50 +566,50 @@ textarea { resize: vertical; line-height: 1.55; }
 .top-actions { display: flex; gap: 8px; }
 .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
 .search { flex: 1; min-width: 200px; }
-.sel { font-size: 13px; color: var(--gold); }
+.sel { font-size: 13px; color: var(--brand); }
 
 .table { border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; transition: opacity .2s; }
 .table.busy { opacity: .55; pointer-events: none; }
 .row {
   display: grid; grid-template-columns: 40px 150px 170px minmax(0, 1fr) 230px; gap: 12px; align-items: start;
-  padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, .07);
+  padding: 12px 14px; border-top: 1px solid rgba(190, 40, 30, .14);
 }
-.row.head { border-top: 0; background: rgba(255, 255, 255, .06); font-size: 12.5px; font-weight: 700; color: var(--text-dim); align-items: center; }
-.row.checked { background: rgba(245, 215, 142, .08); }
+.row.head { border-top: 0; background: rgba(190, 40, 30, .07); font-size: 12.5px; font-weight: 700; color: var(--text-dim); align-items: center; }
+.row.checked { background: rgba(190, 40, 30, .08); }
 .right { text-align: right; }
 .m-only { display: none; }
 .cb { display: grid; place-items: center; height: 24px; cursor: pointer; }
-.cb input { width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer; }
+.cb input { width: 17px; height: 17px; accent-color: var(--brand); cursor: pointer; }
 .date { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.edited { display: block; font-style: normal; font-size: 11.5px; color: #8fd8ff; margin-top: 3px; }
+.edited { display: block; font-style: normal; font-size: 11.5px; color: #2a6a9a; margin-top: 3px; }
 .name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .name { flex-wrap: wrap; }
 .name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .status.pending { color: #1d1606; background: #eac982; }
-.status.approved { color: #8fe9d8; background: rgba(69, 232, 207, .12); }
+.status.approved { color: #1d6b45; background: rgba(60, 150, 95, .18); }
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .tabs button {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 13.5px;
   border: 1px solid var(--glass-border); background: transparent; color: var(--text-dim); cursor: pointer; transition: .2s;
 }
-.tabs button.active { color: var(--text); background: rgba(245, 215, 142, .16); border-color: rgba(245, 215, 142, .5); }
+.tabs button.active { color: var(--text); background: rgba(190, 40, 30, .16); border-color: rgba(190, 40, 30, .5); }
 .badge { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #e0574f; color: #fff; font-size: 11.5px; text-align: center; }
-.btn.sm.approve { color: #1d1606; background: linear-gradient(135deg, #f1d79a, #d7a85d); border-color: transparent; }
+.btn.sm.approve { color: #fff6e8; background: linear-gradient(135deg, #d9402f, #b3201c); border-color: transparent; }
 .thumb { flex: 0 0 auto; display: block; width: 30px; height: 36px; padding: 2px 2px 6px; background: var(--frame-bg); border-radius: 2px; }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .msgs p { margin: 0 0 4px; display: flex; gap: 8px; font-size: 13.5px; line-height: 1.5; }
 .msgs i { flex: 0 0 38px; font-style: normal; font-size: 11px; font-weight: 700; color: var(--text-dim); padding-top: 2px; }
-.msgs i.orig { color: var(--gold); }
+.msgs i.orig { color: var(--brand); }
 .msgs span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
 .msgs.open span { display: block; -webkit-line-clamp: unset; }
-.link { border: 0; background: none; padding: 0; color: var(--gold); font-size: 12px; cursor: pointer; }
+.link { border: 0; background: none; padding: 0; color: var(--brand); font-size: 12px; cursor: pointer; }
 .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 .empty { text-align: center; color: var(--text-dim); padding: 40px 0; margin: 0; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; font-size: 13px; color: var(--text-dim); }
 
 /* edit dialog */
-.overlay { position: fixed; inset: 0; z-index: 300; background: rgba(2, 5, 15, .7); display: grid; place-items: center; padding: 16px; }
+.overlay { position: fixed; inset: 0; z-index: 300; background: rgba(70, 10, 10, .55); display: grid; place-items: center; padding: 16px; }
 .dialog { width: min(680px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 20px 22px; background: var(--glass-strong); }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; }
 .dlg-head h2 { margin: 0; font-size: 19px; }
@@ -619,10 +619,10 @@ textarea { resize: vertical; line-height: 1.55; }
 .field > span, .field legend { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; padding: 0; }
 .field em { font-style: normal; font-weight: 400; color: var(--text-dim); font-size: 12px; }
 .retr { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-.dlg-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; position: sticky; bottom: -20px; padding: 12px 0 4px; background: linear-gradient(transparent, rgba(14, 24, 52, .95) 30%); }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; position: sticky; bottom: -20px; padding: 12px 0 4px; background: linear-gradient(transparent, rgba(255, 249, 240, .98) 30%); }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 310; padding: 10px 18px; font-size: 14px; }
-.toast.err { color: #ffb3b3; }
+.toast.err { color: #b3120c; }
 .fade-enter-active, .fade-leave-active { transition: opacity .2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 

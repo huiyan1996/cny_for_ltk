@@ -1,3 +1,8 @@
+<script>
+// the firecrackers burn once per visit; coming back from another page goes straight to the firework
+let introSeen = false;
+</script>
+
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, shallowRef, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -22,6 +27,7 @@ const introOpen = ref(true);
 const demo = ref(false);
 const currentIndex = ref(-1);
 const scattered = ref(false);
+const day = ref(false); // false while it is still night (firecrackers), true once the firework went off
 const hover = ref(null);
 const cameraOn = ref(false);
 const toast = ref(null);
@@ -36,7 +42,7 @@ const hintKey = computed(() => (focused.value ? 'focus' : coarse ? 'touch' : sca
 const statusText = computed(() => {
   const n = String(wishes.value.length).padStart(2, '0');
   if (focused.value) return `WISH ${String(currentIndex.value + 1).padStart(2, '0')} / ${n}`;
-  return `${scattered.value ? 'ORBIT' : 'TREE'} / ${n} WISHES`;
+  return `${scattered.value ? 'ORBIT' : 'FIREWORK'} / ${n} WISHES`;
 });
 
 /* -------------------------------------------------- focus / scatter */
@@ -60,7 +66,7 @@ const onResize = () => (viewport.value = { w: window.innerWidth, h: window.inner
 const letterAnchor = computed(() => focusLayout(viewport.value.w, viewport.value.h));
 
 // soft out-of-focus lights behind a focused wish (fixed pattern, so it never jumps)
-const BOKEH_COLORS = ['245,215,142', '255,180,92', '69,232,207', '255,236,200', '140,170,255'];
+const BOKEH_COLORS = ['255,196,110', '255,140,80', '255,110,90', '255,226,180', '240,170,70'];
 const bokeh = Array.from({ length: 22 }, (_, i) => {
   const r = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
   const side = i % 2 ? 1 : -1;
@@ -87,7 +93,11 @@ function setScattered(on) {
   scene.value?.setScattered(on);
   if (on) closeWish();
 }
-const toggleScatter = () => setScattered(!scattered.value);
+/** Click on empty space / Space: during the opening it skips ahead, afterwards it scatters or gathers. */
+function toggleScatter() {
+  if (scene.value?.introActive) return scene.value.hurryIntro();
+  setScattered(!scattered.value);
+}
 
 /* -------------------------------------------------- toasts, hints */
 let toastTimer = 0;
@@ -130,7 +140,7 @@ function onGesturePinch() {
   }
   const idx = scene.value?.openLocked() ?? -1; // opens through onItemClick
   if (idx >= 0) showToast(t('gesture.fired.pinch'));
-  else showToast(t('tree.noTarget'), 'warn');
+  else showToast(t('home.noTarget'), 'warn');
 }
 function onGestureFist() {
   if (focused.value) {
@@ -160,7 +170,10 @@ function onCameraChange(on) {
 /* -------------------------------------------------- keyboard */
 function onKey(e) {
   if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-  if (introOpen.value && !loading.value && (e.key === 'Enter' || e.key === ' ')) return dismissIntro();
+  if (introOpen.value) {
+    if (!loading.value && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); dismissIntro(); }
+    return;
+  }
   if (e.key === 'Escape') closeWish();
   else if (e.key === 'ArrowRight') { if (!modalRef.value?.turn(1)) step(1); }
   else if (e.key === 'ArrowLeft') { if (!modalRef.value?.turn(-1)) step(-1); }
@@ -173,6 +186,7 @@ function onKey(e) {
 
 /* -------------------------------------------------- data + opening */
 let introTimer = 0;
+let focusTimer = 0;
 async function load() {
   loading.value = true;
   const res = await fetchWishes();
@@ -181,45 +195,51 @@ async function load() {
   loading.value = false;
   scene.value?.setWishes(wishes.value);
   await nextTick();
-  introTimer = setTimeout(dismissIntro, route.query.wish ? 300 : 2600);
+  // first visit: wait for the visitor to light the fuse (that click also allows the sound effects)
+  if (introSeen || route.query.wish) introTimer = setTimeout(dismissIntro, 300);
 }
 
 function dismissIntro() {
   if (!introOpen.value || loading.value) return;
   clearTimeout(introTimer);
   introOpen.value = false;
-  scene.value?.playOpening();
+  sfx.unlock();
+  scene.value?.playOpening(introSeen || route.query.wish ? 'launch' : 'full');
+  introSeen = true;
   wakeHint();
-  focusFromQuery(2600);
+  focusFromQuery(3600);
 }
 
 function focusFromQuery(delay = 0) {
   const id = route.query.wish;
   if (!id) return;
   const idx = wishes.value.findIndex((w) => w._id === id);
-  if (idx >= 0) setTimeout(() => openWish(idx), delay); // let the opening swirl settle first
-  else showToast(t('tree.notFound'), 'warn');
+  if (idx >= 0) focusTimer = setTimeout(() => openWish(idx), delay); // let the firework open first
+  else showToast(t('home.notFound'), 'warn');
 }
 
 watch(() => route.query.wish, (id) => id && !introOpen.value && focusFromQuery());
 watch(isLowSpec, (low) => scene.value?.setLowSpec(low));
-watch(focused, (f) => document.body.classList.toggle('tree-focus', f));
+watch(focused, (f) => document.body.classList.toggle('letter-open', f));
+watch(day, (d) => document.body.classList.toggle('sky-night', !d), { immediate: true });
 
 onMounted(async () => {
   try {
-    const { CyberTree } = await import('../three/CyberTree.js');
-    scene.value = new CyberTree(sceneEl.value, {
+    const { FestiveScene } = await import('../three/FestiveScene.js');
+    scene.value = new FestiveScene(sceneEl.value, {
       onItemClick: (i) => (currentIndex.value === i ? closeWish() : openWish(i)),
       onBackgroundClick: () => (focused.value ? closeWish() : toggleScatter()),
       onHover: (info) => (hover.value = focused.value ? null : info),
+      onSky: (d) => (day.value = d),
       onFps: (fps) => {
         if (reportFps(fps)) showToast(t('perf.switched'), 'warn');
       },
     }, { lowSpec: isLowSpec.value });
-    if (import.meta.env.DEV) window.__tree = { scene: scene.value, openWish, setScattered, gesture: { aim: onGestureAim, pinch: onGesturePinch } };
+    if (import.meta.env.DEV) window.__scene = { scene: scene.value, openWish, setScattered, gesture: { aim: onGestureAim, pinch: onGesturePinch } };
   } catch (e) {
-    console.error('[tree] WebGL unavailable', e);
+    console.error('[scene] WebGL unavailable', e);
     sceneError.value = true;
+    day.value = true;
   }
   resetFpsMonitor();
   window.addEventListener('keydown', onKey);
@@ -233,14 +253,15 @@ onBeforeUnmount(() => {
   clearTimeout(toastTimer);
   clearTimeout(hintTimer);
   clearTimeout(introTimer);
-  document.body.classList.remove('tree-focus');
+  clearTimeout(focusTimer);
+  document.body.classList.remove('letter-open', 'sky-night');
   scene.value?.dispose();
   scene.value = null;
 });
 </script>
 
 <template>
-  <main class="tree-view" :class="{ focused, ready: !introOpen }">
+  <main class="firework-view" :class="{ focused, ready: !introOpen && day }">
     <div ref="sceneEl" class="scene" tabindex="-1" :aria-label="t('brand')" />
     <p v-if="sceneError" class="scene-note">WebGL is not available on this device.</p>
     <div class="scrim" aria-hidden="true" />
@@ -253,14 +274,15 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <!-- intro veil: shown while loading, fades into the opening swirl -->
+    <!-- intro veil: shown while loading, lighting the fuse starts the firecrackers -->
     <Transition name="intro">
       <div v-if="introOpen" class="intro" @click="dismissIntro">
         <div class="intro-inner">
-          <div class="kicker">{{ t('tree.kicker') }}</div>
-          <h1><span>{{ t('tree.introA') }}</span><em>{{ t('tree.introB') }}</em></h1>
+          <div class="kicker">{{ t('home.kicker') }}</div>
+          <h1><span>{{ t('home.introA') }}</span><em>{{ t('home.introB') }}</em></h1>
           <div class="orn" />
-          <p class="intro-text">{{ loading ? t('tree.loading') : t('tree.introText') }}</p>
+          <p class="intro-text">{{ loading ? t('home.loading') : t('home.introText') }}</p>
+          <button type="button" class="light" :class="{ waiting: loading }" :disabled="loading" @click.stop="dismissIntro">🧨 {{ t('home.light') }}</button>
         </div>
       </div>
     </Transition>
@@ -270,33 +292,33 @@ onBeforeUnmount(() => {
       <section class="dock">
         <p class="count">
           <template v-if="wishes.length">
-            {{ t('tree.count', { n: wishes.length }) }}
+            {{ t('home.count', { n: wishes.length }) }}
           </template>
-          <template v-else-if="!loading">{{ t('tree.empty') }}</template>
+          <template v-else-if="!loading">{{ t('home.empty') }}</template>
         </p>
-        <p v-if="demo" class="demo">⚠️ {{ t('tree.demo') }}</p>
+        <p v-if="demo" class="demo">⚠️ {{ t('home.demo') }}</p>
         <div class="dock-actions">
           <button type="button" class="pill" :class="{ active: scattered }" :aria-pressed="scattered" @click.stop="toggleScatter">
-            {{ scattered ? t('tree.gather') : t('tree.scatter') }}
+            {{ scattered ? t('home.gather') : t('home.scatter') }}
           </button>
-          <button type="button" class="pill icon" :aria-pressed="sfxOn" :title="sfxOn ? t('tree.sfxOn') : t('tree.sfxOff')" @click.stop="sfxOn = !sfxOn">
+          <button type="button" class="pill icon" :aria-pressed="sfxOn" :title="sfxOn ? t('home.sfxOn') : t('home.sfxOff')" @click.stop="sfxOn = !sfxOn">
             {{ sfxOn ? '🔊' : '🔇' }}
           </button>
-          <RouterLink to="/submit" class="pill primary">{{ t('tree.makeWish') }}</RouterLink>
+          <RouterLink to="/submit" class="pill primary">{{ t('home.makeWish') }}</RouterLink>
         </div>
         <div class="status">{{ statusText }}</div>
       </section>
 
       <div class="hint" :class="{ dim: hintDim || focused }">
-        <template v-for="(h, i) in t('tree.hint.' + hintKey)" :key="hintKey + i">
+        <template v-for="(h, i) in t('home.hint.' + hintKey)" :key="hintKey + i">
           <b v-if="i">·</b><span>{{ h }}</span>
         </template>
       </div>
     </div>
 
-    <!-- lock label: follows the polaroid the magic wand is locked onto -->
+    <!-- lock label: follows the polaroid the brush is locked onto -->
     <div v-if="hoverWish && !focused" class="lock-tag" :style="{ left: hover.x + 'px', top: hover.y + 'px' }">
-      <i>✦ {{ t('tree.lockTag') }}</i>
+      <i>✦ {{ t('home.lockTag') }}</i>
       <b>{{ hoverWish.nickname }}</b>
       <small>NO. {{ String(hover.index + 1).padStart(2, '0') }}</small>
     </div>
@@ -345,7 +367,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.tree-view { position: fixed; inset: 0; background: var(--bg); }
+.firework-view { position: fixed; inset: 0; background: var(--bg); }
 .finger-cursor {
   position: fixed; left: 0; top: 0; z-index: 60; width: 0; height: 0; pointer-events: none;
   will-change: transform; transition: transform 60ms linear;
@@ -369,7 +391,7 @@ onBeforeUnmount(() => {
 .scene-note { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 6; color: var(--text-dim); font-size: 13px; }
 .scrim {
   position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease;
-  background: radial-gradient(ellipse at 50% 46%, rgba(4, 8, 16, 0) 24%, rgba(4, 8, 16, .65));
+  background: radial-gradient(ellipse at 50% 46%, rgba(60, 6, 8, 0) 24%, rgba(60, 6, 8, .5));
 }
 .focused .scrim { opacity: 1; }
 
@@ -378,7 +400,7 @@ onBeforeUnmount(() => {
 .focused .bokeh { opacity: 1; }
 .bokeh .halo {
   position: absolute; left: 50%; top: 52%; width: min(1100px, 90vw); height: 80vh; transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse at center, rgba(245, 215, 142, .12), rgba(69, 232, 207, .035) 45%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(245, 215, 142, .12), rgba(255, 120, 70, .05) 45%, transparent 70%);
   animation: halo 7s ease-in-out infinite alternate;
 }
 .bokeh i {
@@ -398,22 +420,29 @@ onBeforeUnmount(() => {
 /* ---------- intro */
 .intro {
   position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; cursor: pointer;
-  background: radial-gradient(ellipse at 50% 46%, rgba(245, 215, 142, .08), transparent 40%), rgba(6, 12, 24, .84);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: radial-gradient(ellipse at 50% 46%, rgba(245, 215, 142, .08), transparent 40%), rgba(26, 7, 10, .74);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
 }
 .intro-inner { width: min(860px, 92vw); text-align: center; }
 .intro-inner > * { opacity: 0; transform: translateY(12px); animation: rise 1.15s var(--ease) forwards; }
-.kicker { font-size: 11px; letter-spacing: .24em; color: var(--gold); margin-bottom: 24px; animation-delay: .1s !important; }
+.kicker { font-size: 11px; letter-spacing: .24em; color: #f5cf86; margin-bottom: 24px; animation-delay: .1s !important; }
 h1 {
   margin: 0; font-family: var(--serif); font-weight: 400; display: flex; flex-direction: column; align-items: center;
   font-size: clamp(42px, 7.6vw, 92px); line-height: 1.1; letter-spacing: -.03em; color: #fff8e8; animation-delay: .25s !important;
 }
-h1 em { font-style: normal; color: var(--gold); }
+h1 em { font-style: normal; color: #f5cf86; }
 h1:lang(en) { font-size: clamp(30px, 5.4vw, 72px); letter-spacing: -.02em; } /* longer English lines stay on one line each */
 .orn { width: 36px; height: 1px; background: rgba(245, 215, 142, .38); margin: 30px auto 0; animation-delay: .5s !important; }
-.intro-text { max-width: 520px; margin: 24px auto 0; font-size: clamp(14px, 1.3vw, 17px); line-height: 1.9; color: rgba(243, 238, 225, .76); letter-spacing: .03em; animation-delay: .65s !important; }
+.intro-text { max-width: 520px; margin: 24px auto 0; font-size: clamp(14px, 1.3vw, 17px); line-height: 1.9; color: rgba(255, 240, 222, .86); letter-spacing: .03em; animation-delay: .65s !important; }
+.light {
+  margin-top: 30px; padding: 13px 30px; border-radius: 999px; border: 1px solid #f5cf86; color: #fff6e8; font-size: 16px; letter-spacing: .08em;
+  background: linear-gradient(115deg, #d9402f, #a81a18); box-shadow: 0 0 34px rgba(255, 110, 50, .45); animation-delay: .85s !important; transition: box-shadow .25s, background .25s;
+}
+.light:hover { background: linear-gradient(115deg, #e6503c, #bb221e); box-shadow: 0 0 46px rgba(255, 140, 60, .7); }
+.light:focus-visible { outline: 2px solid #fff6e8; outline-offset: 3px; }
+.light.waiting { visibility: hidden; }
 @keyframes rise { to { opacity: 1; transform: none; } }
-.intro-leave-active { transition: opacity .9s ease; }
+.intro-leave-active { transition: opacity .9s ease; pointer-events: none; }
 .intro-leave-to { opacity: 0; }
 
 /* ---------- overlay UI */
@@ -421,47 +450,47 @@ h1:lang(en) { font-size: clamp(30px, 5.4vw, 72px); letter-spacing: -.02em; } /* 
 .ready .ui { opacity: 1; }
 .dock { position: absolute; left: 28px; bottom: 22px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 380px; transition: opacity .6s ease; }
 .focused .dock { opacity: 0; pointer-events: none; }
-.count { margin: 0; font-family: var(--serif); font-size: 17px; color: #f1e4c6; letter-spacing: .04em; }
+.count { margin: 0; font-family: var(--serif); font-size: 17px; color: #fff6e8; letter-spacing: .04em; }
 .count small { font-family: var(--font); font-size: 12px; color: var(--text-dim); letter-spacing: .02em; }
-.demo { margin: 0; font-size: 12px; color: #f5c798; }
-.count, .demo { text-shadow: 0 1px 10px rgba(4, 8, 16, .95), 0 0 2px rgba(4, 8, 16, .9); }
-.dock-actions { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 32px rgba(0, 0, 0, .32); pointer-events: auto; }
+.demo { margin: 0; font-size: 12px; color: #ffedd2; }
+.count, .demo { text-shadow: 0 1px 8px rgba(130, 25, 10, .75), 0 0 2px rgba(130, 25, 10, .7); }
+.dock-actions { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 28px rgba(110, 20, 10, .28); pointer-events: auto; }
 .pill {
-  border: 1px solid transparent; background: transparent; color: rgba(243, 238, 225, .82); border-radius: 999px;
+  border: 1px solid transparent; background: transparent; color: #7d1a17; border-radius: 999px;
   padding: 9px 16px; font-size: 12.5px; letter-spacing: .05em; transition: all .28s var(--ease); white-space: nowrap; text-decoration: none;
 }
-.pill:hover { color: #fff8e8; background: rgba(245, 215, 142, .12); }
-.pill.active { color: #fae6b7; background: rgba(245, 215, 142, .18); border-color: rgba(245, 215, 142, .46); }
+.pill:hover { color: #8e1511; background: rgba(190, 40, 30, .1); }
+.pill.active { color: #a81d18; background: rgba(190, 40, 30, .14); border-color: rgba(190, 40, 30, .4); }
 .pill.icon { padding: 9px 11px; }
-.pill.primary { color: #0b1528; font-weight: 650; background: linear-gradient(115deg, #f1d79b, #d7a85d); border-color: #efd799; box-shadow: inset 0 1px rgba(255, 243, 205, .4); }
-.pill.primary:hover { background: #f3d89c; }
-.status { display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .16em; color: rgba(245, 215, 142, .55); font-variant-numeric: tabular-nums; }
-.status::before { content: ''; width: 18px; height: 1px; background: var(--gold); opacity: .7; }
+.pill.primary { color: #fff6e8; font-weight: 650; background: linear-gradient(115deg, #d9402f, #b3201c); border-color: #c93628; box-shadow: inset 0 1px rgba(255, 243, 205, .4); }
+.pill.primary:hover { color: #fff6e8; background: #c62f24; }
+.status { display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .16em; color: rgba(255, 244, 228, .85); font-variant-numeric: tabular-nums; }
+.status::before { content: ''; width: 18px; height: 1px; background: currentColor; }
 .hint {
   position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 12px; align-items: center;
-  font-size: 11px; letter-spacing: .06em; color: rgba(243, 238, 225, .52); white-space: nowrap; transition: opacity 1.5s ease;
+  font-size: 11px; letter-spacing: .06em; color: rgba(255, 246, 232, .95); text-shadow: 0 1px 6px rgba(130, 25, 10, .6); white-space: nowrap; transition: opacity 1.5s ease;
 }
-.hint b { font-weight: 400; color: rgba(245, 215, 142, .72); }
+.hint b { font-weight: 400; color: #ffdf9e; }
 .hint.dim { opacity: 0; }
 
 .lock-tag {
   position: absolute; z-index: 25; transform: translate(-50%, -100%); padding: 6px 12px 6px 10px; border-radius: 10px;
   display: flex; gap: 8px; align-items: baseline; pointer-events: none; white-space: nowrap;
-  color: #fbeccb; background: rgba(8, 16, 32, .82); border: 1px solid rgba(245, 215, 142, .55);
+  color: #fff1dc; background: rgba(140, 24, 20, .94); border: 1px solid rgba(245, 215, 142, .55);
   box-shadow: 0 0 18px rgba(245, 215, 142, .22), inset 0 0 12px rgba(245, 215, 142, .08);
   animation: tag-in .25s var(--ease);
 }
-.lock-tag i { font-style: normal; font-size: 10px; letter-spacing: .16em; color: var(--gold); text-transform: uppercase; }
+.lock-tag i { font-style: normal; font-size: 10px; letter-spacing: .16em; color: #f9cf85; text-transform: uppercase; }
 .lock-tag b { font-weight: 600; font-size: 13px; }
 .lock-tag small { font-size: 10.5px; letter-spacing: .08em; color: rgba(245, 215, 142, .7); }
 @keyframes tag-in { from { opacity: 0; transform: translate(-50%, -80%); } }
 
 .toast {
   position: fixed; z-index: 55; left: 50%; top: 82px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px;
-  border: 1px solid rgba(245, 215, 142, .5); background: rgba(8, 16, 32, .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  color: #f1e4c6; font-size: 13px; letter-spacing: .03em; box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+  border: 1px solid rgba(245, 215, 142, .5); background: rgba(140, 24, 20, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  color: #fff1dc; font-size: 13px; letter-spacing: .03em; box-shadow: 0 8px 26px rgba(90, 15, 8, .35);
 }
-.toast.warn { color: #f5c798; }
+.toast.warn { color: #ffd9a0; }
 .toast-enter-active, .toast-leave-active { transition: all .35s var(--ease); }
 .toast-enter-from, .toast-leave-to { opacity: 0; transform: translate(-50%, -8px); }
 

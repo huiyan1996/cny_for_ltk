@@ -1,7 +1,7 @@
 /**
  * Where a focused wish and its letter go on wide screens: side by side, centred as one pair
  * (item on the left, letter on the right). Shared by the 3D scene (places the item) and the
- * tree view (places the letter) so the two always line up.
+ * firework view (places the letter) so the two always line up.
  *
  * Returns null on phones / portrait screens: there the item sits high and the letter is a
  * bottom sheet (see WishModal's media query, which uses the same breakpoints).

@@ -17,7 +17,7 @@ const { t } = useI18n();
 
 const videoEl = ref(null);
 const canvasEl = ref(null);
-const expanded = ref(false); // a small pill until opened: keeps the tree view clean
+const expanded = ref(false); // a small pill until opened: keeps the scene clean
 const state = ref('off'); // off | loading | on | error
 const errorKey = ref('');
 const status = ref({ hands: 0, gesture: 'idle', fps: 0, cooldown: 0 });
@@ -138,34 +138,34 @@ onBeforeUnmount(() => {
 .gp-head strong { margin-right: auto; }
 .gp-toggle { width: 30px; height: 30px; font-size: 15px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #777; }
-.dot.on { background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: blink 1.6s ease-in-out infinite; }
-.dot.loading { background: var(--gold); animation: blink 1s infinite; }
+.dot.on { background: var(--brand); box-shadow: 0 0 10px var(--brand); animation: blink 1.6s ease-in-out infinite; }
+.dot.loading { background: var(--brand); animation: blink 1s infinite; }
 .dot.error { background: #ff5a5a; }
 .gp-body { margin-top: 10px; }
-.cam { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #050b18; border: 1px solid var(--glass-border); }
+.cam { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #2a0a0c; border: 1px solid var(--glass-border); }
 .cam video, .cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .cam video { opacity: 0; } /* the camera image is never shown: only the hand skeleton is drawn */
-.cam.live { background: radial-gradient(ellipse at 50% 45%, rgba(245, 215, 142, .09), transparent 70%), #050b18; }
+.cam.live { background: radial-gradient(ellipse at 50% 45%, rgba(245, 190, 120, .12), transparent 70%), #2a0a0c; }
 .cam.live::before { /* faint dot grid so the hand has a sense of space */
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background: radial-gradient(circle, rgba(245, 215, 142, .22) 1px, transparent 1.5px) 0 0 / 18px 18px;
+  background: radial-gradient(circle, rgba(245, 190, 120, .25) 1px, transparent 1.5px) 0 0 / 18px 18px;
 }
-.cam-placeholder { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 14px; font-size: 13px; color: var(--text-dim); }
-.cam-placeholder .err { color: #ff9a9a; }
-.cam-status { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 6px 10px; font-size: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
+.cam-placeholder { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 14px; font-size: 13px; color: #f6dcc9; }
+.cam-placeholder .err { color: #ffb3a6; }
+.cam-status { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 6px 10px; font-size: 12px; color: #fff1e2; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
 .cam-status .fps { opacity: .7; }
-.cooldown { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--gold); transform-origin: left; transition: transform .1s linear; }
+.cooldown { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brand); transform-origin: left; transition: transform .1s linear; }
 .cam-btn { width: 100%; margin-top: 10px; }
 .privacy { font-size: 11px; color: var(--text-dim); margin: 8px 2px 4px; }
-h4 { margin: 12px 0 6px; font-size: 13px; color: var(--gold); }
+h4 { margin: 12px 0 6px; font-size: 13px; color: var(--brand); }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.legend li { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(245, 215, 142, .05); transition: .2s; }
+.legend li { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(190, 40, 30, .05); transition: .2s; }
 .legend li.dim { opacity: .45; }
-.legend li.hit { background: rgba(245, 215, 142, .22); box-shadow: inset 0 0 0 1px rgba(245, 215, 142, .6); opacity: 1; }
+.legend li.hit { background: rgba(190, 40, 30, .22); box-shadow: inset 0 0 0 1px rgba(190, 40, 30, .6); opacity: 1; }
 .legend .ico { font-size: 20px; width: 40px; text-align: center; flex-shrink: 0; }
 .legend .txt { display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.35; }
 .legend small { color: var(--text-dim); font-size: 11.5px; }
-.spinner { width: 28px; height: 28px; margin: 0 auto 8px; border: 3px solid rgba(255, 255, 255, .2); border-top-color: var(--gold); border-radius: 50%; animation: spin .9s linear infinite; }
+.spinner { width: 28px; height: 28px; margin: 0 auto 8px; border: 3px solid rgba(255, 255, 255, .2); border-top-color: var(--brand); border-radius: 50%; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes blink { 50% { opacity: .3; } }
 @media (max-width: 640px) {

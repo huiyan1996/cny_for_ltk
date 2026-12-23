@@ -1,9 +1,9 @@
 {
-  "name": "christmas-wish-tree",
+  "name": "cny-wish-firework",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Interactive 3D Christmas Wish Tree - Vue 3 + Three.js + MediaPipe + Netlify Functions + MongoDB",
+  "description": "Interactive 3D Lunar New Year wish firework - Vue 3 + Three.js + MediaPipe + Netlify Functions + MongoDB",
   "scripts": {
     "postinstall": "node scripts/copy-mediapipe-wasm.mjs",
     "dev": "netlify dev",
