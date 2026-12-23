@@ -1,4 +1,10 @@
 /** Shared constants (kept free of three.js so light pages don't pull it in). */
+/**
+ * Static preview: the firework with the sample wishes only. No backend calls, no /submit, no /admin.
+ * Set to false (or build with VITE_PREVIEW_ONLY=false) once the backend is deployed.
+ */
+export const PREVIEW_ONLY = import.meta.env.VITE_PREVIEW_ONLY !== 'false';
+
 /** Every wish flies in the firework as a polaroid: an uploaded photo or one of the built-in presets. */
 export const POLAROID = 'polaroid';
 

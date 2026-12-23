@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from '../i18n/index.js';
 import { qualitySetting, isLowSpec, cycleQuality } from '../perf.js';
 import { musicOn, playing, toggleMusic } from '../music.js';
+import { PREVIEW_ONLY } from '../constants.js';
 const { t, locale, setLocale, LOCALES } = useI18n();
 
 const qualityLabel = computed(() =>
@@ -25,7 +26,7 @@ const musicTitle = computed(() => (musicOn.value ? t('music.turnOff') : t('music
 
     <nav class="nav glass">
       <RouterLink to="/" class="nav-link" exact-active-class="active">🧨 <span>{{ t('nav.home') }}</span></RouterLink>
-      <RouterLink to="/submit" class="nav-link" active-class="active">✍️ <span>{{ t('nav.submit') }}</span></RouterLink>
+      <RouterLink v-if="!PREVIEW_ONLY" to="/submit" class="nav-link" active-class="active">✍️ <span>{{ t('nav.submit') }}</span></RouterLink>
     </nav>
 
     <div class="music glass" :class="{ on: musicOn, playing }">

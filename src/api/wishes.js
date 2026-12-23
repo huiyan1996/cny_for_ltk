@@ -3,6 +3,7 @@
  * Netlify Functions backend is unreachable — e.g. running plain `vite` locally.
  */
 import { DEMO_WISHES } from './demoWishes.js';
+import { PREVIEW_ONLY } from '../constants.js';
 import { compressPhoto, blobToDataUrl } from '../photo/compress.js';
 
 const API = '/api/wishes';
@@ -43,6 +44,7 @@ export class ApiError extends Error {
 
 /** @returns {Promise<{ wishes: any[], demo: boolean }>} */
 export async function fetchWishes() {
+  if (PREVIEW_ONLY) return { wishes: DEMO_WISHES, demo: false }; // static preview: sample wishes, no warning
   try {
     const res = await fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const type = res.headers.get('content-type') || '';

@@ -8,6 +8,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, shallowRef, nextTick 
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from '../i18n/index.js';
 import { fetchWishes } from '../api/wishes.js';
+import { PREVIEW_ONLY } from '../constants.js';
 import { isLowSpec, reportFps, resetFpsMonitor } from '../perf.js';
 import { sfx, sfxOn } from '../sfx.js';
 import GesturePanel from '../components/GesturePanel.vue';
@@ -304,7 +305,7 @@ onBeforeUnmount(() => {
           <button type="button" class="pill icon" :aria-pressed="sfxOn" :title="sfxOn ? t('home.sfxOn') : t('home.sfxOff')" @click.stop="sfxOn = !sfxOn">
             {{ sfxOn ? '🔊' : '🔇' }}
           </button>
-          <RouterLink to="/submit" class="pill primary">{{ t('home.makeWish') }}</RouterLink>
+          <RouterLink v-if="!PREVIEW_ONLY" to="/submit" class="pill primary">{{ t('home.makeWish') }}</RouterLink>
         </div>
         <div class="status">{{ statusText }}</div>
       </section>
